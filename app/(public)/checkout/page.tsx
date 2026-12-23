@@ -1,0 +1,271 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+function CheckoutContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const productSlug = searchParams.get("product") ?? "";
+
+  const [order, setOrder] = useState<{
+    id: string;
+    orderNumber: string;
+    total: number;
+    currency: string;
+  } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<
+    "meezan_bank" | "easypaisa" | "jazzcash"
+  >("meezan_bank");
+  const [senderName, setSenderName] = useState("");
+  const [transactionRef, setTransactionRef] = useState("");
+  const [amountTransferred, setAmountTransferred] = useState("");
+  const [transferDate, setTransferDate] = useState("");
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!productSlug) return;
+    let active = true;
+    (async () => {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productSlug }),
+      });
+      if (res.status === 401) {
+        router.push(`/login?callbackUrl=/checkout?product=${productSlug}`);
+        return;
+      }
+      const data = await res.json();
+      if (active && res.ok) {
+        setOrder(data.order);
+        setAmountTransferred(String(data.order.total));
+      } else if (active) {
+        setError(data.error ?? "Unable to create order.");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [productSlug, router]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!order || !proofFile) return;
+    setError("");
+    setLoading(true);
+
+    try {
+      const fd = new FormData();
+      fd.append("orderId", order.id);
+      fd.append("paymentMethod", paymentMethod);
+      fd.append("senderName", senderName);
+      fd.append("transactionRef", transactionRef);
+      fd.append("amountTransferred", amountTransferred);
+      fd.append("transferDate", transferDate);
+      fd.append("proof", proofFile);
+
+      const res = await fetch("/api/payments/submit", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to submit payment proof.");
+      } else {
+        setStatusMsg(
+          "Payment submitted — awaiting verification. Access will be granted once an admin verifies the transfer."
+        );
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!productSlug) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 text-center text-sm text-slate-600">
+        No product selected for checkout.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        Manual Payment Checkout
+      </h1>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {statusMsg ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment Submitted</CardTitle>
+            <CardDescription>{statusMsg}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              variant="primary"
+              onClick={() => router.push("/dashboard/orders")}
+            >
+              View My Orders
+            </Button>
+          </CardContent>
+        </Card>
+      ) : order ? (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order {order.orderNumber}</CardTitle>
+              <CardDescription>
+                Exact amount to transfer:{" "}
+                <span className="font-semibold text-slate-900">
+                  {order.currency} {order.total.toLocaleString()}
+                </span>
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm text-slate-600">
+              <p>
+                Select one of the three payment methods below, transfer the
+                exact amount, and upload your payment proof. Access is granted
+                only after admin verification.
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "meezan_bank", label: "Meezan Bank" },
+                    { id: "easypaisa", label: "Easypaisa" },
+                    { id: "jazzcash", label: "JazzCash" },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPaymentMethod(m.id)}
+                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                      paymentMethod === m.id
+                        ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Submit Payment Proof</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700">
+                    Sender Name
+                  </label>
+                  <Input
+                    required
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder="Account holder name"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700">
+                    Transaction / Reference ID
+                  </label>
+                  <Input
+                    required
+                    value={transactionRef}
+                    onChange={(e) => setTransactionRef(e.target.value)}
+                    placeholder="e.g. TID123456789"
+                  />
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-slate-700">
+                      Amount Transferred ({order.currency})
+                    </label>
+                    <Input
+                      type="number"
+                      required
+                      value={amountTransferred}
+                      onChange={(e) => setAmountTransferred(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-medium text-slate-700">
+                      Transfer Date
+                    </label>
+                    <Input
+                      type="date"
+                      required
+                      value={transferDate}
+                      onChange={(e) => setTransferDate(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-slate-700">
+                    Payment Proof (JPG, PNG, WEBP, or PDF, max 5MB)
+                  </label>
+                  <Input
+                    type="file"
+                    required
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="w-full"
+                  disabled={loading}
+                >
+                  {loading ? "Submitting..." : "Submit Payment Proof"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-500">Preparing your order...</p>
+      )}
+    </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-3xl px-4 py-12 text-sm text-slate-500">
+          Loading checkout...
+        </div>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
+  );
+}
