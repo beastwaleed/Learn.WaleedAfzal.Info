@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "FAQ | Waleed Afzal Learn",
-  description: "Frequently asked questions about purchasing and accessing resources.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Frequently Asked Questions",
+  description:
+    "Answers about manual payments, Meezan Bank, Easypaisa, JazzCash, and how to get access to notes and courses.",
+  path: "/faq",
+});
 
 const faqs = [
   {
@@ -20,9 +24,23 @@ const faqs = [
   },
 ];
 
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.a,
+    },
+  })),
+};
+
 export default function FaqPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+      <JsonLd data={faqJsonLd} />
       <h1 className="text-3xl font-bold tracking-tight text-slate-900">
         Frequently Asked Questions
       </h1>

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Waleed Afzal Learn",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Privacy Policy",
+  description:
+    "How Learn with Waleed collects, stores, and protects your account details and manual payment proofs.",
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

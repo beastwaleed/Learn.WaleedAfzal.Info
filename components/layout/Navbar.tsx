@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { BookOpen, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { href: "/courses", label: "Courses" },
-  { href: "/notes", label: "Notes & PDFs" },
+  { href: "/notes", label: "Notes" },
   { href: "/resources", label: "Bundles" },
   { href: "/tutorials", label: "Tutorials" },
   { href: "/about", label: "About" },
@@ -15,20 +16,21 @@ export async function Navbar() {
   const user = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm transition-transform group-hover:scale-105">
-            <BookOpen className="h-4.5 w-4.5" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base font-bold leading-none tracking-tight text-slate-900">
-              Waleed Afzal
-            </span>
-            <span className="text-[11px] font-medium tracking-wide text-indigo-600">
-              LEARN PLATFORM
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/85 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex items-center transition-opacity hover:opacity-80"
+          aria-label="Learn with Waleed — Home"
+        >
+          <Image
+            src="/logo.png"
+            alt="Learn with Waleed"
+            width={396}
+            height={144}
+            priority
+            className="h-11 w-auto sm:h-12"
+          />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -36,40 +38,41 @@ export async function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-sm px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-ink/[0.05] hover:text-ink"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {user ? (
             <>
               {(user.role === "admin" || user.role === "super_admin") && (
                 <Link href="/admin">
                   <Button variant="outline" size="sm">
-                    Admin Console
+                    Admin console
                   </Button>
                 </Link>
               )}
               <Link href="/dashboard">
-                <Button variant="primary" size="sm">
-                  My Library
+                <Button variant="default" size="sm">
+                  My library
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Sign in
-                </Button>
+              <Link
+                href="/login"
+                className="hidden rounded-sm px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-ink/[0.05] hover:text-ink sm:block"
+              >
+                Sign in
               </Link>
               <Link href="/register">
-                <Button variant="primary" size="sm" className="shadow-sm">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Start Learning
+                <Button variant="default" size="sm">
+                  Start learning
                 </Button>
               </Link>
             </>

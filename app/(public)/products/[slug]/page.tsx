@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
@@ -5,8 +6,48 @@ import { getPublishedProductBySlug } from "@/lib/services/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+  buildMetadata,
+} from "@/lib/seo";
 
 export const instant = false;
+
+const listPathByType: Record<string, { name: string; path: string }> = {
+  course: { name: "Courses", path: "/courses" },
+  notes: { name: "Notes & PDFs", path: "/notes" },
+  resource: { name: "Cheat sheets & bundles", path: "/resources" },
+  bundle: { name: "Cheat sheets & bundles", path: "/resources" },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getPublishedProductBySlug(slug).catch(() => null);
+
+  if (!product) {
+    return {
+      title: "Product not found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return buildMetadata({
+    title: product.seoTitle?.trim() || product.title,
+    description:
+      product.seoDescription?.trim() ||
+      product.shortDescription ||
+      `${product.title} by Waleed Afzal.`,
+    path: `/products/${product.slug}`,
+    keywords: [...product.tags, product.type],
+  });
+}
 
 export default async function ProductDetailPage({
   params,
@@ -25,15 +66,64 @@ export default async function ProductDetailPage({
       ? product.discountedPrice
       : product.price;
 
+  const productUrl = absoluteUrl(`/products/${product.slug}`);
+  const parentList = listPathByType[product.type] ?? {
+    name: "Resources",
+    path: "/resources",
+  };
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: parentList.name,
+            item: absoluteUrl(parentList.path),
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.title,
+            item: productUrl,
+          },
+        ],
+      },
+      {
+        "@type": "Product",
+        name: product.title,
+        description:
+          product.seoDescription || product.shortDescription || product.title,
+        sku: product.slug,
+        category: product.type,
+        url: productUrl,
+        brand: { "@type": "Brand", name: SITE_NAME },
+        ...(product.thumbnailUrl
+          ? { image: absoluteUrl(product.thumbnailUrl) }
+          : {}),
+        offers: {
+          "@type": "Offer",
+          url: productUrl,
+          price: effectivePrice,
+          priceCurrency: product.currency || "PKR",
+          availability: "https://schema.org/InStock",
+          seller: { "@type": "Organization", name: SITE_NAME },
+        },
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+      <JsonLd data={productJsonLd} />
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <div className="space-y-3">
-            <Badge variant="primary" className="uppercase">
-              {product.type}
-            </Badge>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            <Badge variant="primary">{product.type}</Badge>
+            <h1 className="text-4xl leading-[1.05] text-slate-900 sm:text-5xl">
               {product.title}
             </h1>
             <p className="text-lg text-slate-600">{product.shortDescription}</p>
@@ -69,9 +159,9 @@ export default async function ProductDetailPage({
         </div>
 
         <div>
-          <Card className="sticky top-24">
+          <Card className="sticky top-24 border-ink/20 shadow-[6px_6px_0_0_var(--color-ink)]">
             <CardHeader>
-              <CardTitle className="text-2xl">
+              <CardTitle className="font-display text-4xl font-normal leading-none">
                 {effectivePrice === 0
                   ? "Free"
                   : `${product.currency} ${effectivePrice.toLocaleString()}`}
@@ -79,7 +169,7 @@ export default async function ProductDetailPage({
             </CardHeader>
             <CardContent className="space-y-4">
               <Link href={`/checkout?product=${product.slug}`} className="block">
-                <Button variant="primary" size="lg" className="w-full">
+                <Button variant="default" size="lg" className="w-full">
                   {effectivePrice === 0 ? "Access Now" : "Buy Now"}
                 </Button>
               </Link>

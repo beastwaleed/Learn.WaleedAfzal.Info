@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -48,22 +48,30 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+    <div className="paper-grid flex min-h-screen items-center justify-center bg-paper px-4 py-12">
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-3 flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <span className="text-xl font-bold text-slate-900">
-              Waleed Afzal Learn
-            </span>
+          <Link
+            href="/"
+            className="mb-3 inline-flex items-center"
+            aria-label="Learn with Waleed — Home"
+          >
+            <Image
+              src="/logo.png"
+              alt="Learn with Waleed"
+              width={396}
+              height={144}
+              priority
+              className="h-14 w-auto"
+            />
           </Link>
         </div>
 
-        <Card>
+        <Card className="border-ink/15 shadow-[6px_6px_0_0_var(--color-highlight)]">
           <CardHeader>
-            <CardTitle>Create your account</CardTitle>
+            <CardTitle className="font-display text-3xl font-normal leading-tight">
+              Create your account
+            </CardTitle>
             <CardDescription>
               Start learning with structured notes and recorded courses.
             </CardDescription>

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About | Waleed Afzal Learn",
-  description: "About Waleed Afzal Learn — independent programming education.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "About Waleed Afzal",
+  description:
+    "Learn about Waleed Afzal and Learn with Waleed: independent, practical programming education with notes, cheat sheets, and recorded courses.",
+  path: "/about",
+  keywords: ["Waleed Afzal", "about Learn with Waleed"],
+});
 
 export default function AboutPage() {
   return (

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { MessageCircle, Mail } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact & Support | Waleed Afzal Learn",
-  description: "Get in touch for order support, payment verification, or questions.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Contact & Support",
+  description:
+    "Contact Waleed Afzal for order support, manual payment verification, or questions about notes and courses.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";

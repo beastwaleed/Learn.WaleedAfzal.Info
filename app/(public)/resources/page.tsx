@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { getPublishedProducts } from "@/lib/services/catalog";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cheat Sheets & Bundles | Waleed Afzal Learn",
+export const metadata: Metadata = buildMetadata({
+  title: "Cheat Sheets & Bundles",
   description:
-    "Developer cheat sheets, study resources, and curated digital bundles.",
-};
+    "Developer cheat sheets, study resources, and curated digital bundles for faster programming revision.",
+  path: "/resources",
+  keywords: ["programming cheat sheets", "developer bundles"],
+});
 
 export const instant = false;
 
@@ -16,8 +19,8 @@ export default async function ResourcesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          Cheat Sheets & Bundles
+        <h1 className="text-4xl leading-tight text-slate-900 sm:text-5xl">
+          Cheat sheets & bundles
         </h1>
         <p className="mt-2 text-slate-600">
           Quick-reference cheat sheets, templates, and discounted bundles.
@@ -25,7 +28,7 @@ export default async function ResourcesPage() {
       </div>
 
       {resources.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-12 text-center">
+        <div className="rounded-lg border border-dashed border-ink/25 bg-white/70 p-12 text-center">
           <p className="text-sm font-medium text-slate-700">
             No published resources or bundles yet.
           </p>

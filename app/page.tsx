@@ -1,295 +1,338 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   CheckCircle2,
-  CreditCard,
   FileText,
   Layers,
   Lock,
-  PlayCircle,
-  ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { guides } from "@/lib/data/guides";
+import {
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  buildMetadata,
+} from "@/lib/seo";
+
+export const metadata: Metadata = buildMetadata({
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  path: "/",
+  keywords: [
+    "programming notes PDF",
+    "recorded web development courses",
+    "free JavaScript guide",
+  ],
+});
+
+const notePoints = [
+  "Call stack, task queue, and microtasks",
+  "Why await pauses one function only",
+  "Three interview questions to expect",
+];
+
+const resourceTypes = [
+  {
+    href: "/courses",
+    title: "Recorded courses",
+    description:
+      "Structured modules with recorded lessons. Learn at your own pace with a clear order of topics.",
+    linkLabel: "Browse courses",
+    icon: BookOpen,
+    iconColor: "text-cobalt",
+  },
+  {
+    href: "/notes",
+    title: "Notes & PDFs",
+    description:
+      "Exam-ready and interview-focused notes you can download and keep forever.",
+    linkLabel: "Browse notes",
+    icon: FileText,
+    iconColor: "text-emerald-700",
+  },
+  {
+    href: "/tutorials",
+    title: "Free tutorials",
+    description:
+      "In-depth articles on HTML, CSS, JavaScript, React, Next.js, Node.js, and databases.",
+    linkLabel: "Read tutorials",
+    icon: Layers,
+    iconColor: "text-amber-700",
+  },
+];
+
+const freeResources = guides.map((guide) => ({
+  title: guide.title,
+  meta: guide.excerpt,
+  tag: guide.tag,
+  href: `/guides/${guide.slug}`,
+}));
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAF9] text-slate-900">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Suspense
-        fallback={<div className="h-16 border-b border-slate-200 bg-white" />}
+        fallback={<div className="h-[72px] border-b border-ink/10 bg-paper" />}
       >
         <Navbar />
       </Suspense>
 
       <main className="flex-1">
-        {/* Asymmetric Hero */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+        {/* Hero */}
+        <section className="relative overflow-hidden border-b border-ink/10 bg-paper">
+          <div
+            aria-hidden
+            className="paper-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+          />
+          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
             <div className="space-y-7 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/70 px-3.5 py-1 text-xs font-semibold text-indigo-700">
-                <span>learn.waleedafzal.info</span>
-                <span className="text-indigo-300">•</span>
-                <span>Built for focused developers</span>
-              </div>
+              <p className="text-sm font-medium text-slate-600">
+                Notes, courses, and free tutorials by Waleed Afzal
+              </p>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                Master web development with{" "}
-                <span className="text-indigo-600">structured notes</span> &
-                recorded courses.
+              <h1 className="max-w-3xl text-[2.75rem] leading-[0.98] tracking-[-0.025em] text-ink sm:text-6xl lg:text-[4.5rem]">
+                Web development, explained with{" "}
+                <span className="marker italic">clarity</span>.
               </h1>
 
-              <p className="max-w-2xl text-lg leading-relaxed text-slate-600">
-                Skip scattered tutorials. Get concise PDF study notes,
+              <p className="max-w-xl text-lg leading-relaxed text-slate-600">
+                Skip scattered tutorials. Get concise PDF notes,
                 interview-ready cheat sheets, and step-by-step recorded
-                courses—all organized in your personal learning library.
+                courses, all kept in one personal library.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link href="/courses">
-                  <Button variant="primary" size="lg" className="shadow-sm">
-                    Explore Courses
+                  <Button variant="default" size="lg">
+                    Explore courses
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>
                 <Link href="/notes">
                   <Button variant="outline" size="lg">
-                    Browse Notes & PDFs
+                    Browse notes & PDFs
                   </Button>
                 </Link>
-                <Link href="/tutorials">
-                  <Button variant="ghost" size="lg">
-                    Free Tutorials
-                  </Button>
+                <Link
+                  href="/tutorials"
+                  className="inline-flex h-12 items-center gap-1.5 px-3 text-sm font-semibold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 transition-colors hover:decoration-cobalt hover:text-cobalt"
+                >
+                  Free tutorials
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-slate-500">
-                <span className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-slate-600">
+                <span className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   Meezan Bank, Easypaisa & JazzCash
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Lock className="h-4 w-4 text-indigo-600" />
-                  Private Account Library
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <BookOpen className="h-4 w-4 text-slate-700" />
-                  Lifetime Access After Approval
+                <span className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-cobalt" />
+                  Private account library
                 </span>
               </div>
             </div>
 
-            {/* Interactive-looking Preview Card */}
+            {/* Notes page preview */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-200 bg-slate-950 p-6 text-white shadow-xl">
-                <div className="mb-5 flex items-center justify-between border-b border-slate-800 pb-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-                      Inside Your Library
+              <div className="relative mx-auto max-w-md py-4 pr-2 sm:mr-0">
+                {/* Highlighter sheet behind the page */}
+                <div
+                  aria-hidden
+                  className="absolute inset-0 translate-x-4 translate-y-4 rotate-[2.5deg] border-2 border-ink bg-amber-300"
+                />
+
+                {/* Main notes page */}
+                <div className="relative border-2 border-ink bg-white shadow-[10px_10px_0_0_var(--color-ink)]">
+                  {/* Bookmark ribbon */}
+                  <div
+                    aria-hidden
+                    className="absolute right-9 top-0 h-14 w-5 bg-cobalt"
+                    style={{
+                      clipPath:
+                        "polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%)",
+                    }}
+                  />
+
+                  <div className="border-b-2 border-ink px-6 pb-5 pt-6 pr-20">
+                    <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      PDF notes · JavaScript
                     </p>
-                    <h2 className="mt-1 text-lg font-bold">
-                      Full-Stack Next.js & MERN Track
+                    <h2 className="mt-2 text-3xl leading-[1.05] text-ink sm:text-[2.125rem]">
+                      The event loop,{" "}
+                      <span className="marker italic">finally</span> clear.
                     </h2>
                   </div>
-                  <Badge className="bg-emerald-500/20 text-emerald-300">
-                    Verified
-                  </Badge>
+
+                  {/* Code window */}
+                  <div className="border-b-2 border-ink bg-ink px-6 py-4">
+                    <div className="mb-3 flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-red-200" />
+                      <span className="h-2 w-2 rounded-full bg-amber-300" />
+                      <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                      <span className="ml-auto font-mono text-[0.625rem] text-slate-400">
+                        async-demo.js
+                      </span>
+                    </div>
+                    <pre className="overflow-hidden font-mono text-[0.8125rem] leading-relaxed text-paper/90">
+                      <code>
+                        <span className="text-amber-300">async function</span>{" "}
+                        <span className="text-indigo-300">loadNotes</span>(){" "}
+                        {"{"}
+                        {"\n"}  <span className="text-amber-300">const</span>{" "}
+                        res = <span className="text-amber-300">await</span>{" "}
+                        fetch(url);
+                        {"\n"}  <span className="text-amber-300">return</span>{" "}
+                        res.json();
+                        {"\n"}
+                        {"}"}
+                      </code>
+                    </pre>
+                  </div>
+
+                  {/* Notes checklist */}
+                  <ul className="space-y-2.5 px-6 py-5">
+                    {notePoints.map((line) => (
+                      <li
+                        key={line}
+                        className="flex items-start gap-2.5 text-sm leading-snug text-slate-700"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex items-center justify-between border-t-2 border-ink px-6 py-3">
+                    <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-slate-500">
+                      84 pages · PDF
+                    </span>
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                      Instant download
+                      <ArrowUpRight className="h-4 w-4 text-cobalt" />
+                    </span>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <PlayCircle className="h-5 w-5 text-indigo-400" />
-                      <div>
-                        <p className="text-sm font-semibold">
-                          Module 1: App Router & Server Actions
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          6 recorded lessons · 1h 45m
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-medium text-emerald-400">
-                      Included
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-emerald-400" />
-                      <div>
-                        <p className="text-sm font-semibold">
-                          JavaScript & React Interview Notes
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          Downloadable PDF · 84 pages
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-medium text-emerald-400">
-                      PDF
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <Layers className="h-5 w-5 text-amber-400" />
-                      <div>
-                        <p className="text-sm font-semibold">
-                          REST APIs & MongoDB Cheat Sheet
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          Quick-reference study resource
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-medium text-emerald-400">
-                      Bundle
-                    </span>
-                  </div>
+                {/* Sticky note */}
+                <div className="absolute -bottom-6 -left-3 w-48 -rotate-3 border-2 border-ink bg-highlight px-4 pb-3 pt-5 shadow-[5px_5px_0_0_var(--color-ink)] sm:-left-6 sm:w-56">
+                  <span
+                    aria-hidden
+                    className="absolute -top-2.5 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-ink bg-red-600"
+                  />
+                  <p className="font-display text-lg leading-tight text-ink">
+                    “Read the notes first. The code makes sense after.”
+                  </p>
+                  <p className="mt-1.5 font-mono text-[0.625rem] font-semibold uppercase tracking-wider text-ink/70">
+                    — Waleed
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Bento Grid: Resource Types */}
-        <section className="py-16 sm:py-20">
+        {/* Resource types */}
+        <section className="bg-paper py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="text-3xl font-bold tracking-tight text-slate-950">
-                  Everything you need to level up
-                </h2>
-                <p className="mt-2 text-slate-600">
-                  Choose between self-paced courses, concise PDFs, or free
-                  tutorials.
-                </p>
-              </div>
-              <Link
-                href="/resources"
-                className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
-              >
-                View all bundles & resources →
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <Link
-                href="/courses"
-                className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 group-hover:text-indigo-600">
-                  Recorded Courses
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Structured modules and lessons with progress tracking, built
-                  for real-world web development.
-                </p>
-                <p className="mt-5 text-sm font-semibold text-indigo-600">
-                  Browse courses →
-                </p>
-              </Link>
-
-              <Link
-                href="/notes"
-                className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <FileText className="h-5 w-5" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-700">
-                  Programming Notes & PDFs
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Clean, exam-ready and interview-focused PDF notes you can
-                  download and keep forever.
-                </p>
-                <p className="mt-5 text-sm font-semibold text-emerald-700">
-                  Browse notes →
-                </p>
-              </Link>
-
-              <Link
-                href="/tutorials"
-                className="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                  <Layers className="h-5 w-5" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 group-hover:text-amber-700">
-                  Free Tutorials & Guides
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  In-depth articles on HTML, CSS, JavaScript, React, Next.js,
-                  Node.js, and databases.
-                </p>
-                <p className="mt-5 text-sm font-semibold text-amber-700">
-                  Read tutorials →
-                </p>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* How Manual Payment Works */}
-        <section className="border-t border-slate-200 bg-white py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                Simple, transparent manual checkout
+            <div className="border-b border-ink/10 pb-12">
+              <h2 className="max-w-2xl text-4xl leading-tight text-ink sm:text-5xl">
+                Everything you need to level up
               </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                No hidden fees. Pay directly via Meezan Bank, Easypaisa, or
-                JazzCash and get verified access in your account.
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600">
+                Choose between self-paced courses, concise PDFs, or free
+                tutorials.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
-                  1
-                </div>
-                <h3 className="font-bold text-slate-900">Create Your Order</h3>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Sign in, pick a course, note, or bundle, and get a unique
-                  order reference number.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-                  <CreditCard className="h-4 w-4" />
-                </div>
-                <h3 className="font-bold text-slate-900">
-                  Transfer & Upload Proof
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Transfer the exact PKR amount to Meezan Bank, Easypaisa, or
-                  JazzCash and submit your receipt.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-sm font-bold text-white">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <h3 className="font-bold text-slate-900">
-                  Verified & Unlocked
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  Once our admin verifies the deposit, your purchased items
-                  unlock automatically in My Library.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 divide-y divide-ink/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+              {resourceTypes.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="group px-0 py-7 transition-colors hover:bg-white/70 md:px-7 md:first:pl-0 md:last:pr-0"
+                  >
+                    <Icon className={`h-6 w-6 ${item.iconColor}`} />
+                    <h3 className="mt-4 font-display text-3xl leading-tight text-ink group-hover:text-cobalt">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-600">
+                      {item.description}
+                    </p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline decoration-ink/20 decoration-2 underline-offset-4 group-hover:decoration-cobalt group-hover:text-cobalt">
+                      {item.linkLabel}
+                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
+          </div>
+        </section>
+
+        {/* Free resources */}
+        <section className="relative overflow-hidden border-y border-ink/10 bg-white py-16 sm:py-20">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-amber-200/40 blur-3xl"
+          />
+          <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+            <div className="lg:col-span-5">
+              <p className="inline-flex items-center gap-2 border-2 border-ink bg-amber-200 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-[3px_3px_0_0_var(--color-ink)]">
+                Free resource shelf
+              </p>
+              <h2 className="mt-5 text-4xl leading-tight text-ink sm:text-5xl">
+                Read first, pay <span className="marker italic">later</span>.
+              </h2>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">
+                These guides are open to everyone. No account, no payment.
+                Read them to see how Waleed explains topics before you buy a
+                course or notes pack.
+              </p>
+              <Link href="/tutorials" className="inline-block">
+                <Button variant="outline" size="lg" className="mt-7">
+                  See all free tutorials
+                  <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+
+            <ol className="border-t-2 border-ink lg:col-span-7">
+              {freeResources.map((item, index) => (
+                <li key={item.title} className="border-b border-ink/15">
+                  <Link
+                    href={item.href}
+                    className="group grid grid-cols-[2.5rem_1fr_auto] items-start gap-3 py-5 transition-colors hover:bg-paper"
+                  >
+                    <span className="font-mono text-sm font-semibold text-slate-400 transition-colors group-hover:text-cobalt">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span>
+                      <span className="block font-display text-2xl leading-snug text-ink transition-colors group-hover:text-cobalt">
+                        {item.title}
+                      </span>
+                      <span className="mt-1 line-clamp-2 block text-sm leading-relaxed text-slate-600">
+                        {item.meta}
+                      </span>
+                    </span>
+                    <span className="mt-1 flex items-center gap-2">
+                      <Badge variant="default">{item.tag}</Badge>
+                      <ArrowUpRight className="h-4 w-4 text-slate-400 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cobalt" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       </main>

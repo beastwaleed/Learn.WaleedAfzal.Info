@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | Waleed Afzal Learn",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Terms & Conditions",
+  description:
+    "Terms of use for Learn with Waleed notes, PDFs, and recorded courses, including the personal-use license.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

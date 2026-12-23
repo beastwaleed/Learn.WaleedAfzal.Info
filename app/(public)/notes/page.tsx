@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { getPublishedProducts } from "@/lib/services/catalog";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Programming Notes & PDFs | Waleed Afzal Learn",
+export const metadata: Metadata = buildMetadata({
+  title: "Programming Notes & PDFs",
   description:
-    "Concise, exam-ready and interview-focused programming notes and PDFs.",
-};
+    "Concise, exam-ready and interview-focused programming notes and PDFs for JavaScript, React, Next.js, and databases.",
+  path: "/notes",
+  keywords: ["programming notes PDF", "JavaScript notes", "React notes PDF"],
+});
 
 export const instant = false;
 
@@ -16,8 +19,8 @@ export default async function NotesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          Programming Notes & PDFs
+        <h1 className="text-4xl leading-tight text-slate-900 sm:text-5xl">
+          Programming notes & PDFs
         </h1>
         <p className="mt-2 text-slate-600">
           Downloadable study notes, guides, and structured PDF references.
@@ -25,7 +28,7 @@ export default async function NotesPage() {
       </div>
 
       {notes.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-12 text-center">
+        <div className="rounded-lg border border-dashed border-ink/25 bg-white/70 p-12 text-center">
           <p className="text-sm font-medium text-slate-700">
             No published notes yet.
           </p>

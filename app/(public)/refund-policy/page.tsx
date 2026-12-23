@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | Waleed Afzal Learn",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Refund Policy",
+  description:
+    "Refund rules for digital notes, PDFs, and recorded courses, including duplicate payments and technical issues.",
+  path: "/refund-policy",
+});
 
 export default function RefundPolicyPage() {
   return (

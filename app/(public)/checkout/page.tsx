@@ -106,8 +106,8 @@ function CheckoutContent() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        Manual Payment Checkout
+      <h1 className="text-4xl leading-tight text-slate-900 sm:text-5xl">
+        Manual payment checkout
       </h1>
 
       {error && (
@@ -133,9 +133,11 @@ function CheckoutContent() {
         </Card>
       ) : order ? (
         <div className="space-y-6">
-          <Card>
+          <Card className="border-ink/15 shadow-[6px_6px_0_0_var(--color-highlight)]">
             <CardHeader>
-              <CardTitle>Order {order.orderNumber}</CardTitle>
+              <CardTitle>
+                Order <span className="font-mono text-sm font-semibold">{order.orderNumber}</span>
+              </CardTitle>
               <CardDescription>
                 Exact amount to transfer:{" "}
                 <span className="font-semibold text-slate-900">
@@ -161,10 +163,10 @@ function CheckoutContent() {
                     key={m.id}
                     type="button"
                     onClick={() => setPaymentMethod(m.id)}
-                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`rounded-md border px-3 py-2.5 text-sm font-semibold transition-colors ${
                       paymentMethod === m.id
-                        ? "border-indigo-600 bg-indigo-50 text-indigo-700"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-ink bg-ink text-paper"
+                        : "border-ink/15 bg-white text-slate-700 hover:border-ink/40"
                     }`}
                   >
                     {m.label}

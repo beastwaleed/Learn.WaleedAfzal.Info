@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -13,6 +14,11 @@ import {
 import { requireAdmin } from "@/lib/auth-helpers";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Admin Console",
+  robots: { index: false, follow: false },
+};
 
 const adminNav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -34,21 +40,21 @@ export default async function AdminLayout({
   const admin = await requireAdmin();
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-slate-900 text-white">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="text-sm font-bold tracking-tight">
-              Admin Console
+    <div className="min-h-screen bg-paper">
+      <header className="border-b border-ink bg-ink text-paper">
+        <div className="mx-auto flex h-[60px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-5">
+            <Link href="/admin" className="font-display text-xl tracking-tight text-paper">
+              Admin console
             </Link>
             <Link
               href="/"
-              className="text-xs text-slate-300 hover:text-white"
+              className="text-xs font-medium text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-highlight"
             >
-              View Public Site →
+              View public site
             </Link>
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="font-mono text-xs text-slate-300">
             {admin.email} ({admin.role})
           </div>
         </div>
@@ -56,14 +62,14 @@ export default async function AdminLayout({
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
         <aside className="lg:col-span-3">
-          <nav className="space-y-1 rounded-xl border border-slate-200 bg-white p-3">
+          <nav className="space-y-1 rounded-xl border border-ink/12 bg-white p-3">
             {adminNav.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-paper hover:text-ink"
                 >
                   <Icon className="h-4 w-4 text-slate-500" />
                   {item.label}
