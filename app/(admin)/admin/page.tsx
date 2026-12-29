@@ -1,4 +1,10 @@
 import { requireAdmin } from "@/lib/auth-helpers";
+import { connectDB } from "@/lib/db";
+import { User } from "@/models/User";
+import { Product } from "@/models/Product";
+import { Tutorial } from "@/models/Tutorial";
+import { Order } from "@/models/Order";
+import { PaymentSubmission } from "@/models/PaymentSubmission";
 import {
   Card,
   CardContent,
@@ -10,11 +16,42 @@ import {
 export default async function AdminOverviewPage() {
   await requireAdmin();
 
-  const stats = [
-    { label: "Total Customers", value: "0", hint: "Registered accounts" },
-    { label: "Pending Payments", value: "0", hint: "Awaiting verification" },
-    { label: "Approved Revenue", value: "PKR 0", hint: "Paid orders only" },
-    { label: "Published Products", value: "0", hint: "Courses, notes & bundles" },
+  let stats = {
+    customers: 0,
+    pendingPayments: 0,
+    approvedRevenue: 0,
+    publishedProducts: 0,
+    tutorials: 0,
+    paidOrders: 0,
+  };
+
+  if (process.env.MONGODB_URI) {
+    await connectDB();
+    const [customers, pendingPayments, paidOrders, publishedProducts, tutorials] =
+      await Promise.all([
+        User.countDocuments({ role: "customer" }),
+        PaymentSubmission.countDocuments({ status: "pending" }),
+        Order.find({ status: "paid" }).select("total").lean(),
+        Product.countDocuments({ status: "published" }),
+        Tutorial.countDocuments({ status: "published" }),
+      ]);
+    stats = {
+      customers,
+      pendingPayments,
+      approvedRevenue: paidOrders.reduce((sum, o) => sum + (o.total ?? 0), 0),
+      publishedProducts,
+      tutorials,
+      paidOrders: paidOrders.length,
+    };
+  }
+
+  const cards = [
+    { label: "Registered Customers", value: stats.customers, hint: "Customer accounts" },
+    { label: "Pending Payments", value: stats.pendingPayments, hint: "Awaiting verification" },
+    { label: "Approved Revenue", value: `PKR ${stats.approvedRevenue.toLocaleString()}`, hint: "Paid orders only" },
+    { label: "Published Products", value: stats.publishedProducts, hint: "Courses, notes & bundles" },
+    { label: "Published Tutorials", value: stats.tutorials, hint: "Free articles" },
+    { label: "Paid Orders", value: stats.paidOrders, hint: "Approved orders" },
   ];
 
   return (
@@ -28,8 +65,8 @@ export default async function AdminOverviewPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((stat) => (
           <Card key={stat.label}>
             <CardHeader>
               <CardDescription>{stat.label}</CardDescription>

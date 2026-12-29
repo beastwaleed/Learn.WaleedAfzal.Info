@@ -1,8 +1,12 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { connectDB } from "@/lib/db";
 import { Product } from "@/models/Product";
+import { Category } from "@/models/Category";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { deleteProduct, setProductStatus } from "./actions";
 
 export default async function AdminProductsPage() {
   await requireAdmin();
@@ -16,13 +20,20 @@ export default async function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Products
-        </h1>
-        <p className="text-sm text-slate-600">
-          Manage courses, PDF notes, cheat sheets, and bundles.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Products
+          </h1>
+          <p className="text-sm text-slate-600">
+            Manage courses, PDF notes, cheat sheets, and bundles.
+          </p>
+        </div>
+        <Link href="/admin/products/new">
+          <Button variant="primary" size="sm">
+            New product
+          </Button>
+        </Link>
       </div>
 
       <Card>
@@ -32,15 +43,14 @@ export default async function AdminProductsPage() {
         <CardContent>
           {products.length === 0 ? (
             <p className="text-sm text-slate-500">
-              No products created yet. Use POST /api/admin/products or seed
-              products to populate the catalog.
+              No products created yet.
             </p>
           ) : (
             <div className="divide-y divide-slate-200">
               {products.map((p) => (
                 <div
                   key={p._id.toString()}
-                  className="flex items-center justify-between py-3"
+                  className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="text-sm font-medium text-slate-900">
@@ -48,15 +58,38 @@ export default async function AdminProductsPage() {
                     </p>
                     <p className="text-xs text-slate-500">
                       {p.type} · {p.currency} {p.price.toLocaleString()}
+                      {p.discountedPrice ? ` (sale ${p.discountedPrice.toLocaleString()})` : ""}
                     </p>
                   </div>
-                  <Badge
-                    variant={
-                      p.status === "published" ? "success" : "default"
-                    }
-                  >
-                    {p.status}
-                  </Badge>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge
+                      variant={p.status === "published" ? "success" : "default"}
+                    >
+                      {p.status}
+                    </Badge>
+                    <Link href={`/admin/products/${p._id.toString()}/edit`}>
+                      <Button variant="outline" size="sm">
+                        Edit
+                      </Button>
+                    </Link>
+                    <form action={setProductStatus}>
+                      <input type="hidden" name="id" value={p._id.toString()} />
+                      <input
+                        type="hidden"
+                        name="status"
+                        value={p.status === "published" ? "draft" : "published"}
+                      />
+                      <Button type="submit" variant="secondary" size="sm">
+                        {p.status === "published" ? "Unpublish" : "Publish"}
+                      </Button>
+                    </form>
+                    <form action={deleteProduct}>
+                      <input type="hidden" name="id" value={p._id.toString()} />
+                      <Button type="submit" variant="destructive" size="sm">
+                        Delete
+                      </Button>
+                    </form>
+                  </div>
                 </div>
               ))}
             </div>

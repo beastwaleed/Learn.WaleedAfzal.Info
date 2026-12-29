@@ -10,6 +10,8 @@ import {
   Users,
   Settings,
   ShieldCheck,
+  Tags,
+  BarChart3,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -26,10 +28,12 @@ const adminNav = [
   { href: "/admin/payments/pending", label: "Pending Payments", icon: Clock },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
   { href: "/admin/tutorials", label: "Tutorials / Blog", icon: FileText },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/settings/payments", label: "Payment Settings", icon: Settings },
+  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ShieldCheck },
 ];
 
