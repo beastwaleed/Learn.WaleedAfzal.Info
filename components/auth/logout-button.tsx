@@ -1,16 +1,17 @@
-"use client";
-
-import { signOut } from "next-auth/react";
+import { signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 export function LogoutButton() {
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => signOut({ callbackUrl: "/" })}
+    <form
+      action={async () => {
+        "use server";
+        await signOut({ redirectTo: "/" });
+      }}
     >
-      Sign out
-    </Button>
+      <Button type="submit" variant="outline" size="sm">
+        Sign out
+      </Button>
+    </form>
   );
 }
