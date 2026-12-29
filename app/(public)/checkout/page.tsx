@@ -26,6 +26,17 @@ function CheckoutContent() {
   const [paymentMethod, setPaymentMethod] = useState<
     "meezan_bank" | "easypaisa" | "jazzcash"
   >("meezan_bank");
+  const [paymentMethods, setPaymentMethods] = useState<
+    {
+      id: "meezan_bank" | "easypaisa" | "jazzcash";
+      label: string;
+      bankOrWalletName: string;
+      accountHolderName: string;
+      accountNumber: string;
+      iban?: string;
+      instructions: string;
+    }[]
+  >([]);
   const [senderName, setSenderName] = useState("");
   const [transactionRef, setTransactionRef] = useState("");
   const [amountTransferred, setAmountTransferred] = useState("");
@@ -60,6 +71,23 @@ function CheckoutContent() {
       active = false;
     };
   }, [productSlug, router]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const res = await fetch("/api/settings/payments");
+      const data = await res.json();
+      if (active && res.ok && Array.isArray(data.paymentMethods)) {
+        setPaymentMethods(data.paymentMethods);
+        if (data.paymentMethods.length > 0) {
+          setPaymentMethod(data.paymentMethods[0].id);
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -151,14 +179,8 @@ function CheckoutContent() {
                 exact amount, and upload your payment proof. Access is granted
                 only after admin verification.
               </p>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: "meezan_bank", label: "Meezan Bank" },
-                    { id: "easypaisa", label: "Easypaisa" },
-                    { id: "jazzcash", label: "JazzCash" },
-                  ] as const
-                ).map((m) => (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {paymentMethods.map((m) => (
                   <button
                     key={m.id}
                     type="button"
@@ -173,6 +195,45 @@ function CheckoutContent() {
                   </button>
                 ))}
               </div>
+
+              {(() => {
+                const selected = paymentMethods.find((m) => m.id === paymentMethod);
+                if (!selected) return null;
+                return (
+                  <div className="rounded-md border border-ink/15 bg-paper/60 p-4 text-sm text-slate-700">
+                    <p className="font-semibold text-slate-900">
+                      {selected.bankOrWalletName} — transfer details
+                    </p>
+                    <dl className="mt-2 space-y-1">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-slate-500">Account holder</dt>
+                        <dd className="font-medium text-slate-900">
+                          {selected.accountHolderName || "—"}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-slate-500">Account number</dt>
+                        <dd className="font-mono font-medium text-slate-900">
+                          {selected.accountNumber || "—"}
+                        </dd>
+                      </div>
+                      {selected.iban ? (
+                        <div className="flex justify-between gap-4">
+                          <dt className="text-slate-500">IBAN</dt>
+                          <dd className="font-mono font-medium text-slate-900">
+                            {selected.iban}
+                          </dd>
+                        </div>
+                      ) : null}
+                    </dl>
+                    {selected.instructions ? (
+                      <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                        {selected.instructions}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
 
