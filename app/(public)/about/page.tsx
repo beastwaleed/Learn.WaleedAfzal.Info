@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, FileText, Layers } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -83,6 +84,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Waleed Afzal",
   url: absoluteUrl("/about"),
+  image: absoluteUrl("/waleed-headshot.jpg"),
   jobTitle: "Web development instructor",
   description:
     "Independent programming educator focused on practical web development notes, cheat sheets, and recorded courses.",
@@ -141,8 +143,15 @@ export default function AboutPage() {
             />
             <div className="relative border-2 border-ink bg-white p-8 shadow-[10px_10px_0_0_var(--color-ink)]">
               <div className="flex items-center gap-4">
-                <div className="flex h-20 w-20 items-center justify-center border-2 border-ink bg-cobalt font-display text-4xl text-paper">
-                  WA
+                <div className="relative h-24 w-20 shrink-0 overflow-hidden border-2 border-ink">
+                  <Image
+                    src="/waleed-headshot.jpg"
+                    alt="Waleed Afzal"
+                    width={717}
+                    height={1024}
+                    priority
+                    className="h-full w-full object-cover object-top"
+                  />
                 </div>
                 <div>
                   <p className="font-display text-2xl leading-tight text-ink">
