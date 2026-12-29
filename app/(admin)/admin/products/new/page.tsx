@@ -40,6 +40,9 @@ export default async function NewProductPage() {
             <Input name="shortDescription" placeholder="Short description" required />
             <textarea name="fullDescription" placeholder="Full description" className="min-h-32 rounded-md border border-ink/20 p-3" required />
             <Input name="price" type="number" placeholder="Price" required />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="isFree" /> Free (no payment required)
+            </label>
             <Input name="discountedPrice" type="number" placeholder="Discounted price (optional)" />
             <Input name="currency" placeholder="Currency" defaultValue="PKR" />
             <select name="status" className="h-11 rounded-md border border-ink/20 px-3">

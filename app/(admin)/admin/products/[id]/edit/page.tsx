@@ -60,6 +60,9 @@ export default async function EditProductPage({
               required
             />
             <Input name="price" type="number" defaultValue={product.price} required />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="isFree" defaultChecked={product.isFree} /> Free (no payment required)
+            </label>
             <Input
               name="discountedPrice"
               type="number"

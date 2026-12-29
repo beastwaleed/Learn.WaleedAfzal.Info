@@ -173,10 +173,16 @@ export default async function ProductDetailPage({
                   {effectivePrice === 0 ? "Access Now" : "Buy Now"}
                 </Button>
               </Link>
-              <p className="text-xs text-slate-500">
-                Manual payment via Meezan Bank, Easypaisa, or JazzCash. Access
-                is granted in your account after admin verification.
-              </p>
+              {effectivePrice === 0 ? (
+                <p className="text-xs text-slate-500">
+                  Free resource. Access is granted to your account instantly.
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Manual payment via Meezan Bank, Easypaisa, or JazzCash. Access
+                  is granted in your account after admin verification.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

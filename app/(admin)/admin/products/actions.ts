@@ -27,7 +27,8 @@ function readProduct(formData: FormData) {
   const type = String(formData.get("type") ?? "notes");
   const shortDescription = String(formData.get("shortDescription") ?? "").trim();
   const fullDescription = String(formData.get("fullDescription") ?? "").trim();
-  const price = Number(formData.get("price") ?? 0);
+  const isFree = formData.get("isFree") === "on";
+  const price = isFree ? 0 : Number(formData.get("price") ?? 0);
   const discountedRaw = String(formData.get("discountedPrice") ?? "").trim();
   const discountedPrice = discountedRaw ? Number(discountedRaw) : null;
   const currency = String(formData.get("currency") ?? "PKR").trim() || "PKR";
@@ -59,7 +60,8 @@ function readProduct(formData: FormData) {
     shortDescription,
     fullDescription,
     price,
-    discountedPrice,
+    isFree,
+    discountedPrice: isFree ? null : discountedPrice,
     currency,
     status,
     featured,

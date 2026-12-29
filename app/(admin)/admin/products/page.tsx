@@ -57,8 +57,7 @@ export default async function AdminProductsPage() {
                       {p.title}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {p.type} · {p.currency} {p.price.toLocaleString()}
-                      {p.discountedPrice ? ` (sale ${p.discountedPrice.toLocaleString()})` : ""}
+                      {p.type} · {p.isFree ? "Free" : `${p.currency} ${p.price.toLocaleString()}${p.discountedPrice ? ` (sale ${p.discountedPrice.toLocaleString()})` : ""}`}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

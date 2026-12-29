@@ -61,6 +61,18 @@ function CheckoutContent() {
       }
       const data = await res.json();
       if (active && res.ok) {
+        if (data.alreadyOwned) {
+          setStatusMsg(
+            "You already have access to this item. Open your library or courses to use it."
+          );
+          return;
+        }
+        if (data.free) {
+          setStatusMsg(
+            "Access granted. The item is now available in your account."
+          );
+          return;
+        }
         setOrder(data.order);
         setAmountTransferred(String(data.order.total));
       } else if (active) {
@@ -153,9 +165,9 @@ function CheckoutContent() {
           <CardContent>
             <Button
               variant="primary"
-              onClick={() => router.push("/dashboard/orders")}
+              onClick={() => router.push("/dashboard")}
             >
-              View My Orders
+              Go to My Account
             </Button>
           </CardContent>
         </Card>

@@ -13,6 +13,7 @@ export interface IProduct extends Document {
   category?: mongoose.Types.ObjectId;
   tags: string[];
   price: number; // integer minor units or whole PKR
+  isFree: boolean;
   discountedPrice?: number | null;
   currency: string;
   previews: string[];
@@ -55,6 +56,7 @@ const ProductSchema = new Schema<IProduct>(
     category: { type: Schema.Types.ObjectId, ref: "Category", index: true },
     tags: { type: [String], default: [] },
     price: { type: Number, required: true, min: 0 },
+    isFree: { type: Boolean, default: false, index: true },
     discountedPrice: { type: Number, default: null, min: 0 },
     currency: { type: String, default: "PKR" },
     previews: { type: [String], default: [] },

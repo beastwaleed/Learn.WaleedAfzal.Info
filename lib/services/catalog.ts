@@ -12,6 +12,7 @@ export interface PublicProductDTO {
   thumbnailUrl?: string;
   tags: string[];
   price: number;
+  isFree: boolean;
   discountedPrice?: number | null;
   currency: string;
   contents: string[];
@@ -59,6 +60,7 @@ export async function getPublishedProducts(
     thumbnailUrl: doc.thumbnailUrl,
     tags: doc.tags ?? [],
     price: doc.price,
+    isFree: Boolean(doc.isFree),
     discountedPrice: doc.discountedPrice ?? null,
     currency: doc.currency ?? "PKR",
     contents: doc.contents ?? [],
@@ -87,6 +89,7 @@ export async function getPublishedProductBySlug(
     thumbnailUrl: doc.thumbnailUrl,
     tags: doc.tags ?? [],
     price: doc.price,
+    isFree: Boolean(doc.isFree),
     discountedPrice: doc.discountedPrice ?? null,
     currency: doc.currency ?? "PKR",
     contents: doc.contents ?? [],
