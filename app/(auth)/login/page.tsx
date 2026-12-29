@@ -37,7 +37,13 @@ export default function LoginPage() {
       if (result?.error) {
         setError("Invalid email or password.");
       } else {
-        router.push("/dashboard");
+        // Read the fresh session so admins go to the admin console.
+        const sessionRes = await fetch("/api/auth/session");
+        const session = await sessionRes.json().catch(() => null);
+        const role = session?.user?.role;
+        router.push(
+          role === "admin" || role === "super_admin" ? "/admin" : "/dashboard"
+        );
         router.refresh();
       }
     } catch {

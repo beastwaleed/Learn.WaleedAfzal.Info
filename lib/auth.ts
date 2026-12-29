@@ -54,6 +54,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id;
         token.role = (user as { role?: UserRole }).role ?? "customer";
       }
+
+      // Keep the role in sync with the database on every request.
+      // This fixes stale sessions after a role change (for example, making
+      // a user an admin in MongoDB).
+      if (token.id) {
+        try {
+          await connectDB();
+          const dbUser = await User.findById(token.id)
+            .select("role isActive")
+            .lean();
+          if (dbUser && dbUser.isActive) {
+            token.role = (dbUser.role as UserRole) ?? "customer";
+          } else {
+            token.role = "customer";
+          }
+        } catch {
+          // Keep the existing token role if the database is unavailable.
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {

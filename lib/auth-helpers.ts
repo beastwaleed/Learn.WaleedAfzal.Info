@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import type { UserRole } from "@/models/User";
+import { connectDB } from "@/lib/db";
+import { User, type UserRole } from "@/models/User";
 
 export interface SessionUser {
   id: string;
@@ -12,11 +13,27 @@ export interface SessionUser {
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const session = await auth();
   if (!session?.user?.id) return null;
+
+  // Look up the role in the database so role changes take effect even when
+  // an old session token is still present.
+  let role: UserRole = ((session.user as { role?: UserRole }).role ??
+    "customer") as UserRole;
+  try {
+    await connectDB();
+    const dbUser = await User.findById(session.user.id)
+      .select("role isActive")
+      .lean();
+    if (!dbUser || !dbUser.isActive) return null;
+    role = (dbUser.role as UserRole) ?? role;
+  } catch {
+    // Fall back to the token role if the database is unavailable.
+  }
+
   return {
     id: session.user.id,
     name: session.user.name,
     email: session.user.email,
-    role: ((session.user as { role?: UserRole }).role ?? "customer") as UserRole,
+    role,
   };
 }
 
