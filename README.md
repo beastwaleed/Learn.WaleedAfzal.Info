@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Learn with Waleed
 
-## Getting Started
+Personal learning platform and digital storefront by Waleed Afzal.
 
-First, run the development server:
+Site: https://learn.waleedafzal.info
+
+The site sells programming notes, cheat sheets, recorded courses, and bundles.
+It also publishes free tutorials. Payments are manual and verified by the admin.
+
+## What it does
+
+- Public site with courses, notes, tutorials, and guides.
+- Customer accounts with a personal library and course access.
+- Manual payments through Meezan Bank, Easypaisa, and JazzCash.
+- Admin panel for products, courses, tutorials, orders, customers, and payment review.
+
+## Tech stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- MongoDB with Mongoose
+- NextAuth (credentials)
+- Zod for validation
+
+## Run it locally
+
+You need Node.js 20 or newer and a MongoDB connection.
+
+1. Install dependencies.
+
+```bash
+npm install
+```
+
+2. Create a `.env.local` file in the project root. See the env vars below.
+
+3. Start the dev server.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set these in `.env.local` (local) or in your hosting panel (production).
 
-## Learn More
+- `MONGODB_URI` — MongoDB connection string.
+- `AUTH_SECRET` — random secret, 32 chars or more.
+- `AUTH_URL` — site URL, e.g. https://learn.waleedafzal.info
+- `NEXT_PUBLIC_SITE_URL` — same as the site URL.
+- `NEXT_PUBLIC_APP_URL` — same as the site URL.
+- `RESEND_API_KEY` — optional, for transactional email.
+- `EMAIL_FROM` — sender address for email.
+- `PRIVATE_STORAGE_PATH` — folder outside the web root for private files.
 
-To learn more about Next.js, take a look at the following resources:
+## Build and start
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+npm start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+This project deploys on 24hostio cPanel with the Node.js app setup.
+See `docs/DEPLOYMENT.md` for the full steps.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This repository is a private project for personal use. It is not open for cloning or contributions.
