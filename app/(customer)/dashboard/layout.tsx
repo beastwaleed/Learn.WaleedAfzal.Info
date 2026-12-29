@@ -11,6 +11,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import { requireAuth } from "@/lib/auth-helpers";
+import { LogoutButton } from "@/components/auth/logout-button";
 
 export const instant = false;
 
@@ -53,8 +54,9 @@ export default async function CustomerDashboardLayout({
               className="h-11 w-auto"
             />
           </Link>
-          <div className="text-sm text-slate-600">
+          <div className="flex items-center gap-3 text-sm text-slate-600">
             Signed in as <span className="font-semibold text-ink">{user.name ?? user.email}</span>
+            <LogoutButton />
           </div>
         </div>
       </header>

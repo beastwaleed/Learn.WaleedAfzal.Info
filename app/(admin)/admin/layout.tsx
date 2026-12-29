@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth-helpers";
+import { LogoutButton } from "@/components/auth/logout-button";
 
 export const instant = false;
 
@@ -54,8 +55,11 @@ export default async function AdminLayout({
               View public site
             </Link>
           </div>
-          <div className="font-mono text-xs text-slate-300">
-            {admin.email} ({admin.role})
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs text-slate-300">
+              {admin.email} ({admin.role})
+            </span>
+            <LogoutButton />
           </div>
         </div>
       </header>

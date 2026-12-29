@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { Button } from "@/components/ui/button";
+import { LogoutButton } from "@/components/auth/logout-button";
 
 const navLinks = [
   { href: "/courses", label: "Courses" },
@@ -61,6 +62,7 @@ export async function Navbar() {
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
+              <LogoutButton />
             </>
           ) : (
             <>
