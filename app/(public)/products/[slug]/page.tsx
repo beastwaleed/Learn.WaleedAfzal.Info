@@ -129,6 +129,40 @@ export default async function ProductDetailPage({
             <p className="text-lg text-slate-600">{product.shortDescription}</p>
           </div>
 
+          {product.thumbnailUrl && (
+            <div className="overflow-hidden rounded-lg border border-slate-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={product.thumbnailUrl}
+                alt={product.title}
+                className="h-auto w-full object-cover"
+              />
+            </div>
+          )}
+
+          {product.hasPreview && (
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold text-slate-900">
+                Preview ({product.previewPageCount} {product.previewPageCount === 1 ? "page" : "pages"})
+              </h2>
+              <div className="overflow-hidden rounded-lg border border-slate-200">
+                <iframe
+                  src={`/api/media/product-preview/${product.id}`}
+                  title="Product preview"
+                  className="h-[480px] w-full"
+                />
+              </div>
+              <a
+                href={`/api/media/product-preview/${product.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-blue-600 underline"
+              >
+                Open preview in a new tab
+              </a>
+            </div>
+          )}
+
           <div className="prose prose-slate max-w-none">
             <h2 className="text-xl font-semibold text-slate-900">
               About this resource

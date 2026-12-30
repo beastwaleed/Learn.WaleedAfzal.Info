@@ -44,6 +44,17 @@ export function ProductCard({ product }: { product: PublicProductDTO }) {
 
   return (
     <article className="group flex flex-col border border-ink/15 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:shadow-[5px_5px_0_0_var(--color-ink)]">
+      {product.thumbnailUrl && (
+        <div className="aspect-[16/9] w-full overflow-hidden border-b border-ink/10 bg-slate-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={product.thumbnailUrl}
+            alt={product.title}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-3">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
           <Icon className={`h-3.5 w-3.5 ${cfg.iconColor}`} />

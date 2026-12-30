@@ -7,7 +7,8 @@ import { Category } from "@/models/Category";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { updateProduct, uploadProductFile, removeProductFile } from "../../actions";
+import { updateProduct } from "../../actions";
+import { MediaManager } from "./MediaManager";
 
 export default async function EditProductPage({
   params,
@@ -20,7 +21,7 @@ export default async function EditProductPage({
 
   await connectDB();
   const [product, categories] = await Promise.all([
-    Product.findById(id).select("+privateFileKey").lean(),
+    Product.findById(id).select("+privateFileKey +thumbnailKey +previewFileKey").lean(),
     Category.find().sort({ displayOrder: 1, name: 1 }).lean(),
   ]);
   if (!product) notFound();
@@ -83,7 +84,7 @@ export default async function EditProductPage({
             </label>
             <Input name="tags" defaultValue={(product.tags ?? []).join(", ")} />
             <Input name="contents" defaultValue={(product.contents ?? []).join(", ")} />
-            <Input name="thumbnailUrl" defaultValue={product.thumbnailUrl ?? ""} />
+            <Input name="thumbnailUrl" defaultValue={product.thumbnailUrl ?? ""} placeholder="Thumbnail URL (optional)" />
             <select
               name="category"
               defaultValue={product.category?.toString() ?? ""}
@@ -112,40 +113,18 @@ export default async function EditProductPage({
 
       <Card>
         <CardHeader>
-          <CardTitle>Paid file (for customers)</CardTitle>
+          <CardTitle>Media &amp; files</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {product.privateFileKey ? (
-            <p className="text-sm text-slate-700">
-              Current file: <span className="font-mono text-xs">{product.privateFileKey}</span>
-            </p>
-          ) : (
-            <p className="text-sm text-slate-500">No file uploaded yet.</p>
-          )}
-          <form action={uploadProductFile} className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <input type="hidden" name="id" value={product._id.toString()} />
-            <input
-              type="file"
-              name="file"
-              accept=".pdf,.zip,.doc,.docx,.txt,application/pdf,application/zip"
-              className="text-sm"
-              required
-            />
-            <Button type="submit" variant="primary">
-              Upload file
-            </Button>
-          </form>
-          {product.privateFileKey ? (
-            <form action={removeProductFile}>
-              <input type="hidden" name="id" value={product._id.toString()} />
-              <Button type="submit" variant="outline">
-                Remove file
-              </Button>
-            </form>
-          ) : null}
-          <p className="text-xs text-slate-500">
-            Uploaded files are stored in cloud storage and given to customers after payment.
-          </p>
+        <CardContent>
+          <MediaManager
+            productId={product._id.toString()}
+            hasThumbnail={!!product.thumbnailKey}
+            thumbnailUrl={product.thumbnailUrl || undefined}
+            hasPrivateFile={!!product.privateFileKey}
+            privateFileKey={product.privateFileKey}
+            previewPages={product.previewPageNumbers ?? []}
+            hasPreview={!!product.previewFileKey}
+          />
         </CardContent>
       </Card>
     </div>

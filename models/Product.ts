@@ -10,6 +10,9 @@ export interface IProduct extends Document {
   shortDescription: string;
   fullDescription: string;
   thumbnailUrl?: string;
+  thumbnailKey?: string; // private storage key for thumbnail image (served publicly)
+  previewPageNumbers: number[];
+  previewFileKey?: string; // private storage key for preview PDF (subset of pages, served publicly)
   category?: mongoose.Types.ObjectId;
   tags: string[];
   price: number; // integer minor units or whole PKR
@@ -53,6 +56,9 @@ const ProductSchema = new Schema<IProduct>(
     },
     fullDescription: { type: String, required: true },
     thumbnailUrl: { type: String, default: "" },
+    thumbnailKey: { type: String, default: "", select: false },
+    previewPageNumbers: { type: [Number], default: [] },
+    previewFileKey: { type: String, default: "", select: false },
     category: { type: Schema.Types.ObjectId, ref: "Category", index: true },
     tags: { type: [String], default: [] },
     price: { type: Number, required: true, min: 0 },

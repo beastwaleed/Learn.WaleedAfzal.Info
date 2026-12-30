@@ -10,6 +10,8 @@ export interface PublicProductDTO {
   shortDescription: string;
   fullDescription: string;
   thumbnailUrl?: string;
+  hasPreview?: boolean;
+  previewPageCount?: number;
   tags: string[];
   price: number;
   isFree: boolean;
@@ -47,6 +49,7 @@ export async function getPublishedProducts(
   }
 
   const docs = await Product.find(query)
+    .select("+previewFileKey")
     .sort({ featured: -1, createdAt: -1 })
     .lean();
 
@@ -58,6 +61,8 @@ export async function getPublishedProducts(
     shortDescription: doc.shortDescription,
     fullDescription: doc.fullDescription,
     thumbnailUrl: doc.thumbnailUrl,
+    hasPreview: Boolean(doc.previewFileKey),
+    previewPageCount: (doc.previewPageNumbers ?? []).length,
     tags: doc.tags ?? [],
     price: doc.price,
     isFree: Boolean(doc.isFree),
@@ -76,7 +81,7 @@ export async function getPublishedProductBySlug(
   if (!process.env.MONGODB_URI) return null;
   await connectDB();
 
-  const doc = await Product.findOne({ slug, status: "published" }).lean();
+  const doc = await Product.findOne({ slug, status: "published" }).select("+previewFileKey").lean();
   if (!doc) return null;
 
   return {
@@ -87,6 +92,8 @@ export async function getPublishedProductBySlug(
     shortDescription: doc.shortDescription,
     fullDescription: doc.fullDescription,
     thumbnailUrl: doc.thumbnailUrl,
+    hasPreview: Boolean(doc.previewFileKey),
+    previewPageCount: (doc.previewPageNumbers ?? []).length,
     tags: doc.tags ?? [],
     price: doc.price,
     isFree: Boolean(doc.isFree),
