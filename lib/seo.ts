@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 
-const rawSiteUrl =
+const rawSiteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
-  "https://learn.waleedafzal.info";
+  "https://learn.waleedafzal.info"
+).trim();
 
-export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
+// Accept a bare domain (for example "learn.waleedafzal.info") and add https.
+const withProtocol = /^https?:\/\//i.test(rawSiteUrl)
+  ? rawSiteUrl
+  : `https://${rawSiteUrl}`;
+
+export const SITE_URL = withProtocol.replace(/\/+$/, "");
 export const SITE_NAME = "Learn with Waleed";
 export const AUTHOR_NAME = "Waleed Afzal";
 export const SITE_LOCALE = "en_US";
