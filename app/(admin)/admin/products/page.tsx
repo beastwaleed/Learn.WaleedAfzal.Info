@@ -6,9 +6,13 @@ import { Category } from "@/models/Category";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { connection } from "next/server";
 import { deleteProduct, setProductStatus } from "./actions";
 
+export const instant = false;
+
 export default async function AdminProductsPage() {
+  await connection();
   await requireAdmin();
 
   const products = process.env.MONGODB_URI

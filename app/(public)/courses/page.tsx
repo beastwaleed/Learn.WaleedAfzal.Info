@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { getPublishedProducts } from "@/lib/services/catalog";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { buildMetadata } from "@/lib/seo";
@@ -18,6 +19,7 @@ export const metadata: Metadata = buildMetadata({
 export const instant = false;
 
 export default async function CoursesPage() {
+  await connection();
   const courses = await getPublishedProducts(["course"]);
 
   return (

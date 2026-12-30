@@ -345,7 +345,7 @@ export async function uploadProductThumbnail(
     }
 
     await connectDB();
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select("+thumbnailKey");
     if (!product) throw new Error("Product not found");
 
     if (product.thumbnailKey) {
@@ -385,7 +385,7 @@ export async function removeProductThumbnail(
     const id = String(formData.get("id") ?? "");
     if (!id) throw new Error("Missing product id");
     await connectDB();
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select("+thumbnailKey");
     if (!product) throw new Error("Product not found");
     if (product.thumbnailKey) {
       await deleteFile(product.thumbnailKey);

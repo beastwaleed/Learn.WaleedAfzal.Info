@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, FileText } from "lucide-react";
+import { connection } from "next/server";
 import { getPublishedProductBySlug } from "@/lib/services/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  await connection();
   const product = await getPublishedProductBySlug(slug).catch(() => null);
 
   if (!product) {
@@ -55,6 +57,7 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await connection();
   const product = await getPublishedProductBySlug(slug);
 
   if (!product) {
@@ -129,7 +132,7 @@ export default async function ProductDetailPage({
             <p className="text-lg text-slate-600">{product.shortDescription}</p>
           </div>
 
-          {product.thumbnailUrl && (
+          {product.thumbnailUrl ? (
             <div className="overflow-hidden rounded-lg border border-slate-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -137,6 +140,10 @@ export default async function ProductDetailPage({
                 alt={product.title}
                 className="h-auto w-full object-cover"
               />
+            </div>
+          ) : (
+            <div className="flex h-48 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-300">
+              <FileText className="h-16 w-16" />
             </div>
           )}
 

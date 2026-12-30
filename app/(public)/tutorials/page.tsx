@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
+import { connection } from "next/server";
 import {
   getPublishedTutorials,
   type PublicTutorialDTO,
@@ -47,6 +48,7 @@ const tutorialsJsonLd = {
 export const instant = false;
 
 export default async function TutorialsPage() {
+  await connection();
   let tutorials: PublicTutorialDTO[] = [];
   try {
     tutorials = await getPublishedTutorials();

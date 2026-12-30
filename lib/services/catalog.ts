@@ -49,7 +49,7 @@ export async function getPublishedProducts(
   }
 
   const docs = await Product.find(query)
-    .select("+previewFileKey")
+    .select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey -createdAt -updatedAt")
     .sort({ featured: -1, createdAt: -1 })
     .lean();
 
@@ -81,7 +81,7 @@ export async function getPublishedProductBySlug(
   if (!process.env.MONGODB_URI) return null;
   await connectDB();
 
-  const doc = await Product.findOne({ slug, status: "published" }).select("+previewFileKey").lean();
+  const doc = await Product.findOne({ slug, status: "published" }).select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey -createdAt -updatedAt").lean();
   if (!doc) return null;
 
   return {
@@ -111,6 +111,7 @@ export async function getPublishedTutorials(): Promise<PublicTutorialDTO[]> {
   await connectDB();
 
   const docs = await Tutorial.find({ status: "published" })
+    .select("title slug excerpt content featuredImage tags authorName publishedAt seoTitle seoDescription -createdAt -updatedAt")
     .sort({ publishedAt: -1, createdAt: -1 })
     .lean();
 

@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { connectDB } from "@/lib/db";
+import { connection } from "next/server";
 import { Category } from "@/models/Category";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { createProduct } from "../actions";
 
+export const instant = false;
+
 export default async function NewProductPage() {
+  await connection();
   await requireAdmin();
   const categories = process.env.MONGODB_URI
     ? await (async () => {
