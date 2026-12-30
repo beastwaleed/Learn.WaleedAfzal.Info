@@ -44,14 +44,17 @@ export function PdfPreview({ src }: { src: string }) {
   }, [src]);
 
   return (
-    <div>
+    <div className="rounded-md border border-slate-200 bg-slate-50">
       {status === "loading" && (
-        <p className="text-sm text-slate-500">Loading preview...</p>
+        <p className="p-4 text-sm text-slate-500">Loading preview...</p>
       )}
       {status === "error" && (
-        <p className="text-sm text-red-600">Could not load preview.</p>
+        <p className="p-4 text-sm text-red-600">Could not load preview.</p>
       )}
-      <div ref={containerRef} />
+      <div
+        ref={containerRef}
+        className="max-h-[480px] overflow-y-auto p-3"
+      />
     </div>
   );
 }
