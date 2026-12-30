@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { Product } from "@/models/Product";
 import { AuditLog } from "@/models/AuditLog";
+import { putFile, deleteFile, makeStorageKey } from "@/lib/storage";
 
 function parseList(value: FormDataEntryValue | null): string[] {
   return String(value ?? "")
@@ -146,5 +147,84 @@ export async function setProductStatus(formData: FormData) {
     targetId: id,
     metadata: { status },
   });
+  revalidatePath("/admin/products");
+}
+
+const ALLOWED_PRODUCT_MIME: Record<string, string> = {
+  "application/pdf": ".pdf",
+  "application/zip": ".zip",
+  "application/x-zip-compressed": ".zip",
+  "application/msword": ".doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "text/plain": ".txt",
+};
+
+const MAX_PRODUCT_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
+
+export async function uploadProductFile(formData: FormData) {
+  const user = await requireAdminUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) throw new Error("Missing product id");
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error("Please choose a file to upload");
+  }
+  const ext = ALLOWED_PRODUCT_MIME[file.type];
+  if (!ext) {
+    throw new Error("Only PDF, ZIP, DOC, DOCX, or TXT files are allowed");
+  }
+  if (file.size > MAX_PRODUCT_FILE_SIZE) {
+    throw new Error("File size must be 25 MB or less");
+  }
+
+  await connectDB();
+  const product = await Product.findById(id);
+  if (!product) throw new Error("Product not found");
+
+  // Remove previous file if any
+  if (product.privateFileKey) {
+    await deleteFile(product.privateFileKey);
+  }
+
+  const key = makeStorageKey(`products/${id}`, file.name || `file${ext}`);
+  const buffer = Buffer.from(await file.arrayBuffer());
+  await putFile(key, buffer, file.type);
+
+  product.privateFileKey = key;
+  await product.save();
+
+  await AuditLog.create({
+    actorId: user.id,
+    actorRole: user.role,
+    action: "product.file.upload",
+    targetType: "Product",
+    targetId: id,
+    metadata: { key, size: file.size },
+  });
+  revalidatePath(`/admin/products/${id}/edit`);
+  revalidatePath("/admin/products");
+}
+
+export async function removeProductFile(formData: FormData) {
+  const user = await requireAdminUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) throw new Error("Missing product id");
+  await connectDB();
+  const product = await Product.findById(id);
+  if (!product) throw new Error("Product not found");
+  if (product.privateFileKey) {
+    await deleteFile(product.privateFileKey);
+    product.privateFileKey = undefined;
+    await product.save();
+  }
+  await AuditLog.create({
+    actorId: user.id,
+    actorRole: user.role,
+    action: "product.file.remove",
+    targetType: "Product",
+    targetId: id,
+    metadata: {},
+  });
+  revalidatePath(`/admin/products/${id}/edit`);
   revalidatePath("/admin/products");
 }

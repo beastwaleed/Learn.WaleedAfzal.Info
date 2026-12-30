@@ -1,19 +1,22 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import crypto from "crypto";
 import path from "path";
 import fs from "fs/promises";
 
 /**
  * Private file storage abstraction.
  *
- * When Cloudflare R2 env vars are set, files are stored in an R2 bucket
- * (S3-compatible, free tier with no egress fees). Otherwise we fall back to
- * the local private directory so development still works.
+ * Works with any S3-compatible provider (Cloudflare R2, Supabase Storage,
+ * Backblaze B2, AWS S3, ...). Configure via env vars. If none are set, files
+ * are stored on local disk so development still works.
  *
- * R2 env vars (either naming works):
- *   R2_ACCOUNT_ID / CLOUDFLARE_ACCOUNT_ID
- *   R2_ACCESS_KEY_ID / CLOUDFLARE_R2_ACCESS_KEY_ID
- *   R2_SECRET_ACCESS_KEY / CLOUDFLARE_R2_SECRET_ACCESS_KEY
- *   R2_BUCKET_NAME
+ * Env vars (any of these names work):
+ *   Endpoint:  STORAGE_ENDPOINT | S3_ENDPOINT  (or R2_ACCOUNT_ID builds the R2 endpoint)
+ *   Region:    STORAGE_REGION | S3_REGION | AWS_REGION   (default: auto)
+ *   Access key: STORAGE_ACCESS_KEY_ID | S3_ACCESS_KEY_ID | AWS_ACCESS_KEY_ID | R2_ACCESS_KEY_ID | CLOUDFLARE_R2_ACCESS_KEY_ID
+ *   Secret key: STORAGE_SECRET_ACCESS_KEY | S3_SECRET_ACCESS_KEY | AWS_SECRET_ACCESS_KEY | R2_SECRET_ACCESS_KEY | CLOUDFLARE_R2_SECRET_ACCESS_KEY
+ *   Bucket:    STORAGE_BUCKET | S3_BUCKET | R2_BUCKET_NAME
+ *   Path style: STORAGE_FORCE_PATH_STYLE | S3_FORCE_PATH_STYLE  (default: true)
  */
 
 function env(...names: string[]): string {
@@ -24,32 +27,65 @@ function env(...names: string[]): string {
   return "";
 }
 
-export function isCloudStorageConfigured(): boolean {
-  return !!(
-    env("R2_ACCOUNT_ID", "CLOUDFLARE_ACCOUNT_ID") &&
-    env("R2_ACCESS_KEY_ID", "CLOUDFLARE_R2_ACCESS_KEY_ID") &&
-    env("R2_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_SECRET_ACCESS_KEY") &&
-    env("R2_BUCKET_NAME")
+function getEndpoint(): string {
+  const explicit = env("STORAGE_ENDPOINT", "S3_ENDPOINT");
+  if (explicit) return explicit;
+  const accountId = env("R2_ACCOUNT_ID", "CLOUDFLARE_ACCOUNT_ID");
+  if (accountId) return `https://${accountId}.r2.cloudflarestorage.com`;
+  return "";
+}
+
+function getAccessKey(): string {
+  return env(
+    "STORAGE_ACCESS_KEY_ID",
+    "S3_ACCESS_KEY_ID",
+    "AWS_ACCESS_KEY_ID",
+    "R2_ACCESS_KEY_ID",
+    "CLOUDFLARE_R2_ACCESS_KEY_ID"
   );
+}
+
+function getSecretKey(): string {
+  return env(
+    "STORAGE_SECRET_ACCESS_KEY",
+    "S3_SECRET_ACCESS_KEY",
+    "AWS_SECRET_ACCESS_KEY",
+    "R2_SECRET_ACCESS_KEY",
+    "CLOUDFLARE_R2_SECRET_ACCESS_KEY"
+  );
+}
+
+function getBucket(): string {
+  return env("STORAGE_BUCKET", "S3_BUCKET", "R2_BUCKET_NAME");
+}
+
+function getRegion(): string {
+  return env("STORAGE_REGION", "S3_REGION", "AWS_REGION", "AWS_DEFAULT_REGION") || "auto";
+}
+
+function forcePathStyle(): boolean {
+  const v = env("STORAGE_FORCE_PATH_STYLE", "S3_FORCE_PATH_STYLE");
+  if (!v) return true;
+  return v.toLowerCase() !== "false";
+}
+
+export function isCloudStorageConfigured(): boolean {
+  return !!(getEndpoint() && getAccessKey() && getSecretKey() && getBucket());
 }
 
 let cachedClient: S3Client | null = null;
 function getClient(): S3Client {
   if (cachedClient) return cachedClient;
-  const accountId = env("R2_ACCOUNT_ID", "CLOUDFLARE_ACCOUNT_ID");
   cachedClient = new S3Client({
-    region: "auto",
-    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+    region: getRegion(),
+    endpoint: getEndpoint(),
+    forcePathStyle: forcePathStyle(),
     credentials: {
-      accessKeyId: env("R2_ACCESS_KEY_ID", "CLOUDFLARE_R2_ACCESS_KEY_ID"),
-      secretAccessKey: env("R2_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_SECRET_ACCESS_KEY"),
+      accessKeyId: getAccessKey(),
+      secretAccessKey: getSecretKey(),
     },
   });
   return cachedClient;
-}
-
-function getBucket(): string {
-  return env("R2_BUCKET_NAME");
 }
 
 function localBase(): string {
@@ -113,4 +149,29 @@ export async function getFile(key: string): Promise<Buffer | null> {
   } catch {
     return null;
   }
+}
+
+export async function deleteFile(key: string): Promise<void> {
+  const normalized = key.replace(/^\/+/, "");
+  if (isCloudStorageConfigured()) {
+    try {
+      await getClient().send(new DeleteObjectCommand({ Bucket: getBucket(), Key: normalized }));
+    } catch {
+      // ignore
+    }
+    return;
+  }
+  const base = localBase();
+  const fullPath = path.resolve(base, normalized);
+  if (!fullPath.startsWith(path.resolve(base))) return;
+  try {
+    await fs.unlink(fullPath);
+  } catch {
+    // ignore
+  }
+}
+
+export function makeStorageKey(prefix: string, filename: string): string {
+  const ext = path.extname(filename).toLowerCase();
+  return `${prefix}/${crypto.randomUUID()}${ext}`;
 }
