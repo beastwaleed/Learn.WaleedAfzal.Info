@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, FileText } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { PdfPreview } from "@/components/product/PdfPreview";
 import { connection } from "next/server";
 import { getPublishedProductBySlug } from "@/lib/services/catalog";
 import { Badge } from "@/components/ui/badge";
@@ -132,41 +133,15 @@ export default async function ProductDetailPage({
             <p className="text-lg text-slate-600">{product.shortDescription}</p>
           </div>
 
-          {product.thumbnailUrl ? (
-            <div className="overflow-hidden rounded-lg border border-slate-200">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={product.thumbnailUrl}
-                alt={product.title}
-                className="h-auto w-full object-cover"
-              />
-            </div>
-          ) : (
-            <div className="flex h-48 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-300">
-              <FileText className="h-16 w-16" />
-            </div>
-          )}
-
           {product.hasPreview && (
             <div className="space-y-3">
               <h2 className="text-xl font-semibold text-slate-900">
-                Preview ({product.previewPageCount} {product.previewPageCount === 1 ? "page" : "pages"})
+                Preview: {product.previewPageCount}
+                {product.totalPageCount && product.totalPageCount > 0
+                  ? ` / ${product.totalPageCount} pages`
+                  : ` ${product.previewPageCount === 1 ? "page" : "pages"}`}
               </h2>
-              <div className="overflow-hidden rounded-lg border border-slate-200">
-                <iframe
-                  src={`/api/media/product-preview/${product.id}`}
-                  title="Product preview"
-                  className="h-[480px] w-full"
-                />
-              </div>
-              <a
-                href={`/api/media/product-preview/${product.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-blue-600 underline"
-              >
-                Open preview in a new tab
-              </a>
+              <PdfPreview src={`/api/media/product-preview/${product.id}`} />
             </div>
           )}
 

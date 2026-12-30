@@ -12,6 +12,7 @@ export interface PublicProductDTO {
   thumbnailUrl?: string;
   hasPreview?: boolean;
   previewPageCount?: number;
+  totalPageCount?: number;
   tags: string[];
   price: number;
   isFree: boolean;
@@ -49,7 +50,7 @@ export async function getPublishedProducts(
   }
 
   const docs = await Product.find(query)
-    .select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey")
+    .select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers pageCount tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey")
     .sort({ featured: -1, createdAt: -1 })
     .lean();
 
@@ -63,6 +64,7 @@ export async function getPublishedProducts(
     thumbnailUrl: doc.thumbnailUrl,
     hasPreview: Boolean(doc.previewFileKey),
     previewPageCount: (doc.previewPageNumbers ?? []).length,
+    totalPageCount: doc.pageCount ?? 0,
     tags: doc.tags ?? [],
     price: doc.price,
     isFree: Boolean(doc.isFree),
@@ -81,7 +83,7 @@ export async function getPublishedProductBySlug(
   if (!process.env.MONGODB_URI) return null;
   await connectDB();
 
-  const doc = await Product.findOne({ slug, status: "published" }).select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey").lean();
+  const doc = await Product.findOne({ slug, status: "published" }).select("title slug type shortDescription fullDescription thumbnailUrl previewPageNumbers pageCount tags price isFree discountedPrice currency contents featured seoTitle seoDescription +previewFileKey").lean();
   if (!doc) return null;
 
   return {
@@ -94,6 +96,7 @@ export async function getPublishedProductBySlug(
     thumbnailUrl: doc.thumbnailUrl,
     hasPreview: Boolean(doc.previewFileKey),
     previewPageCount: (doc.previewPageNumbers ?? []).length,
+    totalPageCount: doc.pageCount ?? 0,
     tags: doc.tags ?? [],
     price: doc.price,
     isFree: Boolean(doc.isFree),

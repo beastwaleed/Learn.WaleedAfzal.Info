@@ -204,11 +204,22 @@ async function regeneratePreviewForProduct(product: any) {
     return;
   }
   const total = src.getPageCount();
+  product.pageCount = total;
   const pages = product.previewPageNumbers.filter((n: number) => n >= 1 && n <= total);
   if (pages.length === 0) return;
   const out = await PDFDocument.create();
   const copied = await out.copyPages(src, pages.map((n: number) => n - 1));
   copied.forEach((p) => out.addPage(p));
+  // Add one extra "locked" teaser page so viewers see there is more to read.
+  try {
+    const firstSize = src.getPage(0).getSize();
+    const locked = out.addPage([firstSize.width, firstSize.height]);
+    locked.drawText("Preview ends here", { x: 50, y: firstSize.height / 2 + 40, size: 22 });
+    locked.drawText(`You read ${pages.length} of ${total} pages.`, { x: 50, y: firstSize.height / 2, size: 14 });
+    locked.drawText("Purchase the full version to unlock every page.", { x: 50, y: firstSize.height / 2 - 30, size: 14 });
+  } catch {
+    // ignore if adding teaser page fails
+  }
   const bytes = await out.save();
   if (product.previewFileKey) {
     await deleteFile(product.previewFileKey);
@@ -263,6 +274,14 @@ export async function uploadProductFile(
     await putFile(key, buffer, file.type);
 
     product.privateFileKey = key;
+    if (file.type === "application/pdf") {
+      try {
+        const src = await PDFDocument.load(buffer);
+        product.pageCount = src.getPageCount();
+      } catch {
+        product.pageCount = 0;
+      }
+    }
     await product.save();
 
     if (product.previewPageNumbers && product.previewPageNumbers.length > 0) {

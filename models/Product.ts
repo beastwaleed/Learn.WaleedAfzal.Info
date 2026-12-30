@@ -13,6 +13,7 @@ export interface IProduct extends Document {
   thumbnailKey?: string; // private storage key for thumbnail image (served publicly)
   previewPageNumbers: number[];
   previewFileKey?: string; // private storage key for preview PDF (subset of pages, served publicly)
+  pageCount?: number; // total number of pages in the paid PDF (for "3/X pages" display)
   category?: mongoose.Types.ObjectId;
   tags: string[];
   price: number; // integer minor units or whole PKR
@@ -59,6 +60,7 @@ const ProductSchema = new Schema<IProduct>(
     thumbnailKey: { type: String, default: "", select: false },
     previewPageNumbers: { type: [Number], default: [] },
     previewFileKey: { type: String, default: "", select: false },
+    pageCount: { type: Number, default: 0 },
     category: { type: Schema.Types.ObjectId, ref: "Category", index: true },
     tags: { type: [String], default: [] },
     price: { type: Number, required: true, min: 0 },
