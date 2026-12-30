@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import path from "path";
-import fs from "fs/promises";
+import { getFile } from "@/lib/storage";
 import { connectDB } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { Entitlement } from "@/models/Entitlement";
@@ -39,20 +38,22 @@ export async function GET(
     );
   }
 
-  const baseStorage =
-    process.env.PRIVATE_STORAGE_PATH ||
-    path.join(process.cwd(), "storage", "private");
-  const safePath = path.resolve(baseStorage, product.privateFileKey);
-
-  // Prevent path traversal outside private storage
-  if (!safePath.startsWith(path.resolve(baseStorage))) {
+  // Prevent path traversal / unsafe keys
+  const key = String(product.privateFileKey).replace(/^\/+/, "");
+  if (key.includes("..") || key.startsWith("/")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {
-    const fileBuffer = await fs.readFile(safePath);
+    const fileBuffer = await getFile(key);
+    if (!fileBuffer) {
+      return NextResponse.json(
+        { error: "File could not be read" },
+        { status: 404 }
+      );
+    }
     const filename = `${product.slug}.pdf`;
-    return new NextResponse(fileBuffer, {
+    return new NextResponse(fileBuffer as any, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",

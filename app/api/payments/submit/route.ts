@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import path from "path";
-import fs from "fs/promises";
+import { putFile } from "@/lib/storage";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth-helpers";
@@ -91,17 +90,11 @@ export async function POST(req: Request) {
     );
   }
 
-  // Save proof to private storage directory (never inside public/)
-  const baseStorage =
-    process.env.PRIVATE_STORAGE_PATH ||
-    path.join(process.cwd(), "storage", "private");
-  const proofsDir = path.join(baseStorage, "proofs");
-  await fs.mkdir(proofsDir, { recursive: true });
-
+  // Save proof to private storage (local disk in dev, Cloudflare R2 in prod)
   const fileName = `${crypto.randomUUID()}${ext}`;
-  const fullPath = path.join(proofsDir, fileName);
+  const fileKey = `proofs/${fileName}`;
   const buffer = Buffer.from(await file.arrayBuffer());
-  await fs.writeFile(fullPath, buffer);
+  await putFile(fileKey, buffer, file.type);
 
   const submission = await PaymentSubmission.create({
     orderId: order._id,
@@ -111,7 +104,7 @@ export async function POST(req: Request) {
     transactionRef: parsed.data.transactionRef,
     amountTransferred: parsed.data.amountTransferred,
     transferDate: new Date(parsed.data.transferDate),
-    proofFileKey: `proofs/${fileName}`,
+    proofFileKey: fileKey,
     status: "pending",
   });
 

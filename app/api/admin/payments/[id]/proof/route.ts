@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import path from "path";
-import fs from "fs/promises";
+import { getFile } from "@/lib/storage";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { connectDB } from "@/lib/db";
 import { PaymentSubmission } from "@/models/PaymentSubmission";
@@ -29,17 +29,18 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const baseStorage =
-    process.env.PRIVATE_STORAGE_PATH || path.join(process.cwd(), "storage", "private");
-  const fullPath = path.resolve(baseStorage, submission.proofFileKey);
-  if (!fullPath.startsWith(path.resolve(baseStorage))) {
+  const key = String(submission.proofFileKey).replace(/^\/+/, "");
+  if (key.includes("..") || key.startsWith("/")) {
     return NextResponse.json({ error: "Invalid file path" }, { status: 400 });
   }
 
   try {
-    const buffer = await fs.readFile(fullPath);
-    const ext = path.extname(fullPath).toLowerCase();
-    return new Response(buffer, {
+    const buffer = await getFile(key);
+    if (!buffer) {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
+    const ext = path.extname(key).toLowerCase();
+    return new Response(buffer as any, {
       headers: {
         "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
         "Content-Disposition": "inline",
