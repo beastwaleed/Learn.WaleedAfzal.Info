@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth-helpers";
+import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/auth/logout-button";
 
@@ -14,6 +15,7 @@ const navLinks = [
 ];
 
 export async function Navbar() {
+  await connection();
   let user = null;
   try {
     user = await getCurrentUser();

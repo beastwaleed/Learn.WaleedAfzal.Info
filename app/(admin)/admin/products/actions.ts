@@ -129,7 +129,7 @@ export async function updateProduct(formData: FormData) {
   for (const k of Object.keys(data)) {
     if ((data as any)[k] === undefined) delete (data as any)[k];
   }
-  const product = await Product.findByIdAndUpdate(id, data as any, { new: true });
+  const product = await Product.findByIdAndUpdate(id, data as any, { new: true }).select("+privateFileKey +previewFileKey +thumbnailKey");
   if (!product) throw new Error("Product not found");
   await AuditLog.create({
     actorId: user.id,
@@ -251,7 +251,7 @@ export async function uploadProductFile(
     }
 
     await connectDB();
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select("+privateFileKey +previewFileKey");
     if (!product) throw new Error("Product not found");
 
     if (product.privateFileKey) {
@@ -294,7 +294,7 @@ export async function removeProductFile(
     const id = String(formData.get("id") ?? "");
     if (!id) throw new Error("Missing product id");
     await connectDB();
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select("+privateFileKey");
     if (!product) throw new Error("Product not found");
     if (product.privateFileKey) {
       await deleteFile(product.privateFileKey);
@@ -419,7 +419,7 @@ export async function regenerateProductPreview(
     if (!id) throw new Error("Missing product id");
     const pages = parsePageNumbers(String(formData.get("previewPages") ?? ""));
     await connectDB();
-    const product = await Product.findById(id);
+    const product = await Product.findById(id).select("+privateFileKey +previewFileKey");
     if (!product) throw new Error("Product not found");
     if (!product.privateFileKey) {
       throw new Error("Upload the paid PDF file first, then choose preview pages.");
