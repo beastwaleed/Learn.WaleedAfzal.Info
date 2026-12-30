@@ -26,7 +26,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        await connectDB();
+        try {
+          await connectDB();
+        } catch {
+          return null;
+        }
         const user = await User.findOne({
           email: parsed.data.email.toLowerCase(),
         }).select("+passwordHash");

@@ -11,7 +11,12 @@ export interface SessionUser {
 }
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
-  const session = await auth();
+  let session = null;
+  try {
+    session = await auth();
+  } catch {
+    return null;
+  }
   if (!session?.user?.id) return null;
 
   // Look up the role in the database so role changes take effect even when
