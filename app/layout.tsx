@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Instrument_Sans, Instrument_Serif, Geist_Mono } from "next/font/google";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
@@ -46,9 +47,11 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   keywords: DEFAULT_KEYWORDS,
   category: "education",
-  verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google:
+      process.env.GOOGLE_SITE_VERIFICATION ||
+      "DByFX9qsMQgj89QIR7Y1A1klih2CjFebJ8euZtVgyyM",
+  },
   robots: {
     index: true,
     follow: true,
@@ -117,6 +120,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrumentSans.variable} ${instrumentSerif.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-paper text-ink">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-KT2Q9585"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+        <Script
+          id="gtm-script"
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-KT2Q9585"
+        />
         <JsonLd data={siteJsonLd} />
         {children}
       </body>
