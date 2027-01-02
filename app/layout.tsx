@@ -46,6 +46,9 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   keywords: DEFAULT_KEYWORDS,
   category: "education",
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
     index: true,
     follow: true,

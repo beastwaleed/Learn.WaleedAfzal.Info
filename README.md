@@ -56,6 +56,7 @@ Set these in `.env.local` (local) or in your hosting panel (production).
 - `RESEND_API_KEY` — optional, for transactional email.
 - `EMAIL_FROM` — sender address for email.
 - `PRIVATE_STORAGE_PATH` — folder outside the web root for private files.
+- `GOOGLE_SITE_VERIFICATION` — Google Search Console HTML tag code.
 
 ## Build and start
 
