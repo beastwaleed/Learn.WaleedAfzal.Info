@@ -138,6 +138,17 @@ gtag('js', new Date());`}
           strategy="afterInteractive"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-KT2Q9585"
         />
+        <Script
+          id="ga-script"
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=G-Y9E5KVGK5B"
+        />
+        <Script id="ga-config" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-Y9E5KVGK5B');`}
+        </Script>
         <JsonLd data={siteJsonLd} />
         {children}
       </body>
