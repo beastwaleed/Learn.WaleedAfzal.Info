@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,7 +15,12 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ProductCard } from "@/components/catalog/ProductCard";
 import { guides } from "@/lib/data/guides";
+import {
+  getPublishedProducts,
+  type PublicProductDTO,
+} from "@/lib/services/catalog";
 import {
   SITE_DESCRIPTION,
   SITE_TITLE,
@@ -75,7 +81,23 @@ const freeResources = guides.map((guide) => ({
   href: `/guides/${guide.slug}`,
 }));
 
-export default function HomePage() {
+export const instant = false;
+
+export default async function HomePage() {
+  await connection();
+  let freeProducts: PublicProductDTO[] = [];
+  try {
+    const products = await getPublishedProducts();
+    freeProducts = products.filter(
+      (product) =>
+        product.isFree ||
+        product.price === 0 ||
+        product.discountedPrice === 0
+    );
+  } catch {
+    freeProducts = [];
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Suspense
@@ -279,6 +301,40 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Free products */}
+        {freeProducts.length > 0 && (
+          <section className="border-t border-ink/10 bg-paper py-16 sm:py-20">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-8">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Free downloads
+                  </p>
+                  <h2 className="mt-2 text-4xl leading-tight text-ink sm:text-5xl">
+                    Free resources
+                  </h2>
+                  <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600">
+                    Cheat sheets and notes you can add to your library for
+                    free. No payment needed.
+                  </p>
+                </div>
+                <Link
+                  href="/resources"
+                  className="inline-flex items-center gap-1.5 pb-1 text-sm font-semibold text-ink underline decoration-ink/25 decoration-2 underline-offset-4 transition-colors hover:decoration-cobalt hover:text-cobalt"
+                >
+                  Browse all resources
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {freeProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Free resources */}
         <section className="relative overflow-hidden border-y border-ink/10 bg-white py-16 sm:py-20">
