@@ -345,10 +345,10 @@ export default async function HomePage() {
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
             <div className="lg:col-span-5">
               <p className="inline-flex items-center gap-2 border-2 border-ink bg-amber-200 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-ink shadow-[3px_3px_0_0_var(--color-ink)]">
-                Free resource shelf
+                Web and AI guides and tutorials
               </p>
               <h2 className="mt-5 text-4xl leading-tight text-ink sm:text-5xl">
-                Read first, pay <span className="marker italic">later</span>.
+                Read once, learn <span className="marker italic">forever</span>.
               </h2>
               <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600">
                 These guides are open to everyone. No account, no payment.
